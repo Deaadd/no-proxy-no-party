@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ru" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>No Proxy, No Party</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="dialogs.css">
+  <script src="i18n-static.js" defer></script>
+  <script src="i18n-help.js" defer></script>
+  <script src="i18n.js" defer></script>
+  <script src="session.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="shell" aria-labelledby="app-title">
+    <header class="app-header">
+        <span class="fixture-marker" id="fixture-marker" hidden>Тестовый режим</span>
+      <h1 class="sr-only" id="app-title">No Proxy, No Party</h1>
+      <div class="header-actions">
+        <button type="button" class="help-button header-help" id="help-catalog" data-help="index" aria-label="Справочник ошибок" title="Справочник ошибок">?</button>
+        <button type="button" class="button quiet gear-button" id="settings-button" aria-label="Настройки" title="Настройки">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 3h4l.6 2.5a7.3 7.3 0 0 1 1.5.9l2.5-.8 2 3.4-1.9 1.7a7.5 7.5 0 0 1 0 1.8l1.9 1.7-2 3.4-2.5-.8a7.3 7.3 0 0 1-1.5.9L14 21h-4l-.6-2.5a7.3 7.3 0 0 1-1.5-.9l-2.5.8-2-3.4 1.9-1.7a7.5 7.5 0 0 1 0-1.8L3.4 9.8l2-3.4 2.5.8a7.3 7.3 0 0 1 1.5-.9L10 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/></svg>
+        </button>
+      </div>
+      <div class="connection-summary">
+        <div class="state-line">
+          <span class="state-indicator" id="state-indicator" data-state="loading" aria-hidden="true"></span>
+          <div class="state-content">
+            <span aria-hidden="true" class="sr-only" id="state-code">—</span>
+            <strong id="state-text" role="status" aria-live="polite">Получаем состояние…</strong>
+          </div>
+        </div>
+        <button type="button" class="button primary connect-button" id="connection-action" disabled>Подключить</button>
+      </div>
+    </header>
+
+    <section class="connection" aria-label="Состояние соединения">
+      <h2 class="connection-heading">Соединение</h2>
+      <div class="operation-feedback" id="operation-feedback" hidden><span id="operation-status" role="status" aria-atomic="true" hidden></span><progress id="protection-progress" aria-label="Сверено правил брандмауэра" hidden></progress></div>
+      <dl class="connection-details" aria-busy="true">
+        <div class="detail">
+          <dt>Шлюз</dt>
+          <dd id="gateway">—</dd>
+        </div>
+        <div class="detail protection-detail">
+          <dt>Защита</dt>
+          <dd id="firewall">—</dd>
+          <div class="protection-actions">
+            <button type="button" class="button quiet small" id="verify-protection" aria-label="Проверить защиту без изменения правил" disabled>Проверить</button>
+            <button type="button" class="button secondary small" id="setup-protection" disabled>Настроить…</button>
+          </div>
+        </div>
+        <div class="detail info-detail" id="connection-info-row" hidden>
+          <dt>Внешний IP</dt>
+          <dd aria-live="polite" aria-atomic="true" id="connection-info-value">
+            <span class="inline-message"><span id="connection-info-primary">Не проверен</span><button type="button" class="help-button" data-help="egress" id="info-help" aria-label="Помощь при ошибке проверки IP" title="Причина и решение" hidden>?</button></span>
+            <details id="connection-info-details" hidden><summary>Сведения об IP</summary><span id="connection-info-secondary" class="info-secondary" hidden></span></details>
+          </dd>
+          <button type="button" class="button quiet small" id="check-connection-info" aria-label="Проверить IP через активный прокси с помощью IP.SB" title="Запросить сведения через активный прокси (IP.SB)" disabled>Проверить IP</button>
+        </div>
+      </dl>
+      <p class="policy-note" id="protection-policy-note" hidden></p>
+      <div class="message-row" id="notice-row" hidden>
+        <p class="notice" id="notice" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+        <button type="button" class="help-button" data-help="notice" id="notice-help" aria-label="Помощь при ошибке" title="Причина и решение" hidden>?</button>
+      </div>
+      <button type="button" class="button quiet small" id="retry-state" hidden>Повторить</button>
+    </section>
+
+    <section class="legacy-panel" id="legacy-panel" aria-label="Совместимость прежней защиты" hidden>
+        <div class="legacy-summary"><span>Прежняя защита</span><button type="button" class="button secondary small" id="check-legacy-migration" aria-label="Проверить совместимость защиты без изменения правил" disabled>Проверить совместимость</button><button type="button" class="help-button" data-help="legacy_proxygateway" aria-label="Помощь по переносу защиты" title="Причина и решение">?</button></div>
+        <p class="legacy-reason" id="legacy-explanation">Обнаружен ProxyGateway. Проверка не меняет правила.</p>
+        <button id="adopt-protection" aria-describedby="adopt-note" class="button secondary" type="button" hidden>Перейти на новый менеджер…</button>
+        <p class="legacy-reason" id="adopt-note" hidden></p>
+        <p id="legacy-reason" class="legacy-reason" hidden></p>
+        <details id="legacy-details" hidden><summary>Что обнаружено</summary><ul id="legacy-blockers"></ul></details>
+    </section>
+
+    <section class="section proxy-section" aria-labelledby="proxy-heading">
+      <div class="section-heading proxy-heading">
+        <h2 id="proxy-heading">Профиль</h2>
+        <div class="profile-tools" id="profile-tools" hidden>
+          <label for="profile-selector" class="sr-only">Профиль прокси</label>
+          <select id="profile-selector" aria-label="Профиль прокси" disabled></select>
+          <button type="button" class="button quiet small contextual-control" id="profile-menu" aria-label="Профили" title="Управление, сравнение и перенос профилей" disabled><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M4.5 2.2 13 8l-8.5 5.8z"/></svg>Профили</button>
+        </div>
+      </div>
+      <form id="profile-form" novalidate>
+        <div id="profile-summary" hidden>
+          <button type="button" id="profile-disclosure" class="button quiet" aria-controls="profile-editor" aria-expanded="false" aria-label="Параметры профиля"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><strong id="summary-name"></strong><span id="profile-endpoint"></span></button>
+        </div>
+        <div id="profile-editor">
+        <p id="locked-hint" hidden>Для изменения параметров и настройки защиты отключите прокси.</p>
+        <fieldset id="profile-fields" disabled>
+          <legend class="sr-only">Параметры прокси</legend>
+          <div class="proxy-grid">
+            <label class="field" for="proxy-scheme">
+              <span>Тип</span>
+              <select id="proxy-scheme" name="scheme" aria-label="Тип прокси">
+                <option value="http">HTTP</option>
+                <option value="socks5">SOCKS5</option>
+              </select>
+            </label>
+            <label class="field host-field" for="proxy-host">
+              <span>Сервер</span>
+              <input id="proxy-host" name="host" type="text" spellcheck="false" autocomplete="off" placeholder="proxy.example.com" required maxlength="253">
+            </label>
+            <label class="field port-field" for="proxy-port">
+              <span>Порт</span>
+              <input id="proxy-port" name="port" inputmode="numeric" pattern="[0-9]+" autocomplete="off" placeholder="1080" type="text" required maxlength="5">
+            </label>
+          </div>
+          <div class="auth-grid" role="group" aria-label="Данные входа, если нужны">
+            <label class="field" for="proxy-username">
+              <span>Логин</span>
+              <input id="proxy-username" name="username" type="text" autocomplete="off" spellcheck="false" placeholder="Если требуется" maxlength="255">
+            </label>
+            <div class="field password-field">
+              <div class="field-label-row">
+                <label for="proxy-password">Пароль</label>
+                <button type="button" class="text-button" id="clear-password" aria-label="Очистить пароль при сохранении" title="Пароль будет удалён при сохранении" hidden>Очистить</button>
+              </div>
+              <div class="password-control">
+                <span id="password-status" class="sr-only" hidden>Пароль сохранён</span>
+                <input id="proxy-password" name="password" type="password" autocomplete="new-password" spellcheck="false" maxlength="255">
+                <button type="button" class="visibility-button" id="toggle-password" aria-label="Показать пароль" aria-pressed="false" title="Показать пароль">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M1.5 10s3.2-5 8.5-5 8.5 5 8.5 5-3.2 5-8.5 5-8.5-5-8.5-5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.7" stroke="currentColor" stroke-width="1.4"/><path class="eye-slash" d="m3 3 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+        </div>
+        <div class="message-row" id="field-error-row" hidden><p id="field-error" class="field-error" role="alert" hidden></p><button type="button" class="help-button" data-help="field" id="field-help" aria-label="Помощь по параметрам прокси" title="Причина и решение" hidden>?</button></div>
+        <div class="form-actions">
+          <span id="profile-feedback" role="status" hidden></span>
+          <span class="unsaved" id="unsaved" hidden>Не сохранено</span>
+          <button type="button" class="button quiet small contextual-control" id="history-button" title="История проверок" aria-label="История проверок" disabled><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.3a6.2 6.2 0 1 1 .3 6M2 2v3.5h3.5M8 4.7V8l2.4 1.6"/></svg>История</button>
+          <button type="button" class="button secondary" id="test-proxy" disabled><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h3l2.4-6 3.2 12L12 8h3"/></svg><span id="test-caption">Диагностика</span></button>
+          <button type="submit" class="button secondary" id="save-profile" disabled>Сохранить</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="section applications" aria-labelledby="apps-heading">
+      <div class="section-heading">
+        <h2 id="apps-heading">Приложения</h2>
+        <div class="inline-message apps-status"><p class="apps-note" id="apps-note" hidden></p><button type="button" class="help-button" data-help="apps" id="apps-help" aria-label="Почему запуск недоступен" title="Причина и решение" hidden>?</button><button type="button" class="button quiet small contextual-control" id="apps-details-button" aria-label="Управление приложениями" title="Порядок, видимость и запуск приложений" disabled>Управление</button></div>
+      </div>
+      <p class="settings-hint" id="apps-empty" hidden>Все приложения скрыты. Откройте «Управление».</p>
+      <ul class="app-list" id="main-app-list">
+        <li class="app-row" data-app="chrome">
+          <div class="app-identity"><img class="app-row-logo" src="icons/chrome.png" alt="" width="23" height="23"><div class="app-name"><strong>Chrome Proxy</strong><span class="chrome-note" id="chrome-note" hidden></span><span class="inline-message"><span data-app-note="chrome" hidden></span><button type="button" class="help-button" data-help="app-chrome" data-app-help="chrome" aria-label="Помощь для Chrome Proxy" title="Причина и решение" hidden>?</button></span></div></div>
+          <button type="button" class="button secondary launch" data-launch="chrome" aria-label="Запустить Chrome Proxy" disabled>Запустить</button>
+          <button type="button" class="button quiet shortcut" data-shortcut="chrome" aria-label="Создать ярлык Chrome Proxy" title="Создать ярлык…" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3h6v6M17 3 9 11M8 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button>
+        </li>
+        <li class="app-row" data-app="chatgpt">
+          <div class="app-identity"><img class="app-row-logo" src="icons/chatgpt.png" alt="" width="23" height="23"><div class="app-name"><strong>ChatGPT</strong><span class="inline-message"><span data-app-note="chatgpt" hidden></span><button type="button" class="help-button" data-help="app-chatgpt" data-app-help="chatgpt" aria-label="Помощь для ChatGPT" title="Причина и решение" hidden>?</button></span></div></div>
+          <button type="button" class="button secondary launch" data-launch="chatgpt" aria-label="Запустить ChatGPT" disabled>Запустить</button>
+          <button type="button" class="button quiet shortcut" data-shortcut="chatgpt" aria-label="Создать ярлык ChatGPT" title="Создать ярлык…" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3h6v6M17 3 9 11M8 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button>
+        </li>
+        <li class="app-row" data-app="antigravity">
+          <div class="app-identity"><img class="app-row-logo" src="icons/antigravity.png" alt="" width="23" height="23"><div class="app-name"><strong>Antigravity</strong><span class="inline-message"><span data-app-note="antigravity" hidden></span><button type="button" class="help-button" data-help="app-antigravity" data-app-help="antigravity" aria-label="Помощь для Antigravity" title="Причина и решение" hidden>?</button></span></div></div>
+          <button type="button" class="button secondary launch" data-launch="antigravity" aria-label="Запустить Antigravity" disabled>Запустить</button>
+          <button type="button" class="button quiet shortcut" data-shortcut="antigravity" aria-label="Создать ярлык Antigravity" title="Создать ярлык…" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3h6v6M17 3 9 11M8 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button>
+        </li>
+      </ul>
+    </section>
+
+
+  </main>
+
+  <dialog id="confirmation" aria-labelledby="confirmation-title" aria-describedby="confirmation-text">
+    <form method="dialog" class="dialog-body">
+      <h2 id="confirmation-title"></h2>
+      <p id="confirmation-text"></p>
+      <div class="dialog-actions">
+        <button type="submit" class="button secondary" value="cancel" autofocus>Отмена</button>
+        <button type="submit" class="button primary" value="confirm" id="confirmation-confirm">Подтвердить</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="profile-management" aria-labelledby="profile-management-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="profile-management-title">Профили</h2>
+      <div id="connected-profiles" hidden>
+        <p>Чтобы сменить профиль или изменить его параметры, отключите прокси.</p>
+        <ul id="connected-profile-list"></ul>
+      </div>
+      <p class="profile-current" id="profile-management-current"></p>
+      <div class="profile-management-actions">
+        <button type="submit" class="button quiet" value="create" id="create-profile-action">Новый профиль</button>
+        <p class="settings-hint" id="profile-limit-hint" hidden>Доступно не более 40 профилей.</p>
+        <button type="submit" class="button quiet" value="rename" id="rename-profile-action">Переименовать</button>
+        <button type="submit" class="button quiet danger" value="delete" id="delete-profile-action">Удалить профиль</button>
+        <p class="settings-hint" id="profile-delete-hint" hidden>Нельзя удалить единственный профиль.</p>
+      </div>
+      <div class="profile-management-actions profile-extra-actions">
+        <button type="submit" class="button quiet" value="compare" id="compare-profiles-action">Сравнить прокси</button>
+      </div>
+      <div class="profile-management-actions profile-extra-actions">
+        <button type="submit" class="button quiet" value="import" id="import-profiles-action">Импорт профилей</button>
+        <button type="submit" class="button quiet" value="export" id="export-profiles-action">Экспорт без логинов и паролей</button>
+      </div>
+      <p class="settings-hint">Сравнение и экспорт используют сохранённые профили.</p>
+      <div class="dialog-actions"><button type="submit" class="button secondary" value="cancel" autofocus>Готово</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="comparison-dialog" aria-labelledby="comparison-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="comparison-title">Сравнение прокси</h2>
+      <p class="diagnostic-hint">До 8 профилей</p>
+      <label class="autostart-option comparison-option" for="comparison-speed">
+        <input type="checkbox" id="comparison-speed" aria-label="Измерить скорость, 1 МБ на прокси" title="Загрузка 1 МБ на каждый прокси">
+        <span>Измерить скорость · 1 МБ на профиль</span>
+      </label>
+      <div class="message-row"><p class="comparison-progress" id="comparison-progress" role="status" aria-live="polite"></p><button type="button" class="help-button" data-help="comparison" id="comparison-help" aria-label="Помощь при сравнении прокси" title="Причина и решение" hidden>?</button></div>
+      <label class="settings-line comparison-sort" id="comparison-sort-row" for="comparison-sort" hidden><span>Сортировка</span><select id="comparison-sort"><option value="latency">По задержке</option><option value="speed">По скорости</option><option value="name">По названию</option></select></label>
+      <ul class="comparison-list" id="comparison-results" aria-label="Результаты сравнения" hidden></ul>
+      <div class="dialog-actions diagnostic-actions">
+        <button type="button" class="button primary" id="cancel-comparison" hidden>Отменить тест</button>
+        <button type="button" class="button primary" id="run-comparison" disabled>Проверить</button>
+        <button type="submit" class="button secondary" value="close" id="close-comparison" autofocus>Готово</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="profile-name-dialog" aria-labelledby="profile-name-title">
+    <form method="dialog" class="dialog-body" id="profile-name-form">
+      <h2 id="profile-name-title">Название профиля</h2>
+      <label class="field" for="profile-name-input">
+        <span>Название</span>
+        <input id="profile-name-input" type="text" autocomplete="off" maxlength="48" required autofocus>
+      </label>
+      <div class="message-row" id="profile-name-error-row" hidden><p class="field-error" id="profile-name-error" role="alert" hidden></p><button type="button" class="help-button" data-help="profile_name" id="profile-name-help" aria-label="Помощь с названием профиля" title="Причина и решение" hidden>?</button></div>
+      <div class="dialog-actions">
+        <button type="submit" class="button secondary" value="cancel" formnovalidate>Отмена</button>
+        <button type="submit" class="button primary" value="confirm" id="profile-name-confirm">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="diagnostics-dialog" aria-labelledby="diagnostics-title">
+    <form method="dialog" class="dialog-body">
+      <div class="dialog-heading"><h2 id="diagnostics-title">Диагностика</h2><button type="button" class="help-button" data-help="diagnostic_info" aria-label="Что измеряет диагностика" title="Что измеряет диагностика">?</button></div>
+      <dl class="diagnostics-list" aria-live="polite" aria-atomic="true">
+        <div><dt title="Приблизительное время HTTPS-ответа, не ICMP ping" aria-label="Задержка HTTPS-ответа">Задержка</dt><dd id="diagnostic-latency">—</dd></div>
+        <div><dt>Авторизация</dt><dd id="diagnostic-auth">—</dd></div>
+        <div><dt>Соединение</dt><dd class="inline-message"><span id="diagnostic-result">Не проверено</span><button type="button" class="help-button" data-help="diagnostic" id="diagnostic-help" aria-label="Помощь при ошибке диагностики" title="Причина и решение" hidden>?</button></dd></div>
+        <div><dt>Скорость</dt><dd><span class="inline-message"><span id="diagnostic-speed">Не измерена</span><button type="button" class="help-button" data-help="speed_unavailable" id="speed-help" aria-label="Помощь при проверке скорости" title="Причина и решение" hidden>?</button></span><p class="settings-hint" id="diagnostics-speed-hint">Загрузка 1 МБ через прокси</p></dd></div>
+      </dl>
+      <div class="message-row diagnostics-feedback" id="diagnostics-feedback-row" hidden><p id="diagnostics-feedback" class="field-error" role="status" hidden></p><button type="button" class="help-button" data-help="diagnostic" id="diagnostics-feedback-help" aria-label="Помощь при проверке скорости" title="Причина и решение" hidden>?</button></div>
+      <p class="sr-only" id="diagnostics-hint">Задержка — приблизительное время HTTPS-ответа. Скорость измеряется загрузкой 1 МБ через активный прокси.</p>
+      <div class="dialog-actions diagnostic-actions">
+        <button type="button" class="button primary" id="repeat-diagnostic">Проверить снова</button>
+        <button type="button" class="button secondary" id="speed-test" aria-label="Проверить скорость, загрузка 1 МБ через прокси" title="Проверка скорости: загрузка 1 МБ через прокси" aria-describedby="diagnostics-hint">Проверить скорость</button>
+        <button type="button" class="button primary" id="cancel-speed" hidden>Отменить тест</button>
+        <button type="submit" class="button secondary" value="close" autofocus>Готово</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="settings-title" tabindex="-1">Настройки</h2>
+      <div class="dialog-scroll" id="settings-scroll">
+        <div class="settings-section">
+          <div class="settings-group">
+            <label class="settings-line" for="language-select"><span>Язык</span><select id="language-select" disabled><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select></label>
+            <div class="message-row settings-feedback" id="language-feedback-row" hidden><p class="field-error" id="language-feedback" role="alert" hidden></p><button type="button" class="help-button" data-help="settings" id="language-feedback-help" aria-label="Помощь при смене языка" title="Причина и решение" hidden>?</button></div>
+          </div>
+          <div class="settings-group">
+            <label class="settings-line" for="theme-select"><span>Тема</span><select id="theme-select"><option value="system">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>
+            <div class="message-row settings-feedback" id="settings-error-row" hidden><p class="field-error" id="settings-error" role="alert" hidden></p><button type="button" class="help-button" data-help="settings" id="settings-error-help" aria-label="Помощь с темой" title="Причина и решение" hidden>?</button></div>
+          </div>
+          <div class="settings-group">
+            <label class="settings-line" for="window-size-select"><span>Размер окна</span><select id="window-size-select"><option value="compact">Компактный · 440×600</option><option value="normal" selected>Обычный · 560×720</option><option value="wide">Широкий · 900×540</option></select></label>
+            <p id="window-size-error" role="alert" class="field-error" hidden></p>
+          </div>
+          <div class="settings-group">
+            <label class="settings-line" for="protection-check-interval"><span>Полная сверка при запуске</span><select id="protection-check-interval" aria-describedby="protection-interval-hint" disabled><option value="startup">При каждом запуске</option><option value="daily">После 24 часов</option><option value="weekly">После 7 дней</option></select></label>
+            <p class="settings-hint" id="protection-interval-hint">Срок относится только к запуску менеджера. При запуске после истечения срока или при изменении признаков потребуется полная сверка. Во время работы — только ручная проверка.</p>
+            <div class="message-row settings-feedback" id="protection-interval-feedback-row" hidden><p class="field-error" id="protection-interval-feedback" role="alert" hidden></p><button type="button" class="help-button" data-help="settings" id="protection-interval-feedback-help" aria-label="Помощь с периодом проверки" title="Причина и решение" hidden>?</button></div>
+          </div>
+          <div class="settings-group">
+            <label class="settings-line autostart-option switch-row" for="autostart-toggle">
+              <span>Запускать вместе с Windows</span>
+              <input type="checkbox" role="switch" id="autostart-toggle" aria-describedby="autostart-hint" disabled>
+            </label>
+            <div class="message-row settings-feedback" id="autostart-feedback-row" hidden><p class="field-error" id="autostart-feedback" role="alert" hidden></p><button type="button" class="help-button" data-help="settings" id="autostart-feedback-help" aria-label="Помощь с автозапуском" title="Причина и решение" hidden>?</button></div>
+            <div id="autostart-mode-row" class="settings-subrow" hidden>
+              <label class="settings-line" for="autostart-mode"><span>При запуске</span><select id="autostart-mode" aria-describedby="autostart-hint" disabled><option value="tray">В трее</option><option value="window">Открывать окно</option></select></label>
+              <div class="message-row settings-feedback" id="autostart-mode-feedback-row" hidden><p class="field-error" id="autostart-mode-feedback" role="alert" hidden></p><button type="button" class="help-button" data-help="settings" id="autostart-mode-feedback-help" aria-label="Помощь с режимом запуска" title="Причина и решение" hidden>?</button></div>
+            </div>
+            <p class="settings-hint" id="autostart-hint">Режим запуска определяет, будет ли открыто окно менеджера.</p>
+          </div>
+          <div class="settings-group">
+            <label class="settings-line autostart-option switch-row" for="autoconnect-toggle">
+              <span>Автоматически подключать прокси при запуске</span>
+              <input type="checkbox" role="switch" id="autoconnect-toggle" aria-describedby="autoconnect-hint" disabled>
+            </label>
+            <p class="settings-hint" id="autoconnect-hint">При запуске менеджер попробует подключить сохранённый профиль после подтверждения защиты.</p>
+            <div class="message-row settings-feedback" id="autoconnect-feedback-row" hidden><p class="field-error" id="autoconnect-feedback" role="alert" hidden></p><button type="button" class="help-button" data-help="settings" id="autoconnect-feedback-help" aria-label="Помощь с автоматическим подключением" title="Причина и решение" hidden>?</button></div>
+          </div>
+          <div class="settings-group">
+            <label class="settings-line" for="close-behavior"><span>При закрытии окна</span><select id="close-behavior" aria-describedby="close-behavior-hint" disabled><option value="unset">Спрашивать</option><option value="tray">Свернуть в трей</option><option value="exit">Закрыть полностью</option></select></label>
+            <p class="settings-hint" id="close-behavior-hint">В трее соединение сохраняется. При выходе прокси отключается</p>
+            <div class="message-row settings-feedback" id="close-behavior-feedback-row" hidden><p class="field-error" id="close-behavior-feedback" role="alert" hidden></p><button type="button" class="help-button" data-help="settings" id="close-behavior-feedback-help" aria-label="Помощь с закрытием окна" title="Причина и решение" hidden>?</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-actions"><button type="submit" class="button primary" value="close">Готово</button></div>
+    </form>
+  </dialog>
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="history-title">История проверок</h2>
+      <p class="diagnostic-hint">Последние 50 проверок. Адреса, логины и пароли не сохраняются.</p>
+      <p id="history-empty" class="settings-hint">Проверок пока нет.</p>
+      <ul class="history-list" id="history-list" aria-label="Последние проверки" hidden></ul>
+      <div class="message-row" id="history-error-row" hidden><p class="field-error" id="history-error" role="alert" hidden></p><button type="button" class="help-button" data-help="history-clear" id="history-error-help" aria-label="Помощь при очистке истории" title="Причина и решение" hidden>?</button></div>
+      <div class="dialog-actions"><button type="button" class="button quiet danger" id="clear-history" disabled>Очистить историю</button><button type="submit" class="button secondary" value="close" autofocus>Готово</button></div>
+    </form>
+  </dialog>
+  <dialog id="apps-details-dialog" aria-labelledby="apps-details-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="apps-details-title">Управление приложениями</h2>
+      <p class="diagnostic-hint">Выберите порядок и видимость. Скрытые приложения можно запускать и создавать для них ярлыки здесь.</p>
+      <div class="app-catalog-scroll" tabindex="0" aria-label="Список приложений">
+        <ul class="apps-details-list" id="apps-details-list"></ul>
+      </div>
+      <p class="settings-hint" id="apps-manage-progress" role="status" aria-live="polite" hidden></p>
+      <p class="field-error" id="apps-manage-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="button primary" id="custom-app-open" disabled>Добавить приложение…</button>
+        <button type="submit" class="button secondary" value="close" autofocus>Готово</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="custom-app-picker-dialog" aria-labelledby="custom-app-picker-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="custom-app-picker-title">Выберите приложение</h2>
+      <p class="diagnostic-hint">Выберите способ запуска, затем укажите EXE-файл в окне Windows.</p>
+      <label class="field-label" for="custom-app-mode">Режим</label>
+      <select id="custom-app-mode" aria-describedby="custom-app-mode-note">
+        <option value="proxy">Прокси без блокировки</option>
+        <option value="protected">Прокси с блокировкой EXE</option>
+      </select>
+      <p class="settings-hint" id="custom-app-mode-note">Менеджер передаёт прокси приложению, но оно может игнорировать настройки. Менеджер не блокирует прямой выход.</p>
+      <label class="check-row custom-app-visible"><input id="custom-app-visible" type="checkbox" checked> Показывать в основном списке</label>
+      <div class="custom-picker-actions">
+        <button type="button" class="button primary" id="custom-app-add">Выбрать EXE и добавить</button>
+        <button type="button" class="button secondary" id="custom-app-launch-hidden">Запустить без показа в списке</button>
+        <button type="button" class="button secondary" id="custom-app-shortcut-hidden">Создать ярлык без показа</button>
+      </div>
+      <p id="custom-picker-note" class="settings-hint">Приложение без показа сохранится только в «Управлении».</p>
+      <p id="custom-picker-progress" class="settings-hint" role="status" aria-live="polite" hidden></p>
+      <p id="custom-picker-error" class="field-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="submit" class="button secondary" value="close" autofocus>Назад</button></div>
+    </form>
+  </dialog>
+  <dialog id="close-choice-dialog" aria-labelledby="close-choice-title">
+    <div class="dialog-body">
+      <h2 id="close-choice-title">Закрыть окно?</h2>
+      <p id="close-choice-text" hidden></p>
+      <div class="close-choice-actions">
+        <button type="button" class="button secondary choice-button" data-close-action="tray"><strong>Свернуть в трей</strong><span id="close-tray-description">Окно будет скрыто</span></button>
+        <button type="button" class="button secondary choice-button" data-close-action="exit"><strong>Закрыть полностью</strong><span id="close-exit-description">Приложение завершится</span></button>
+      </div>
+      <label class="autostart-option close-remember" for="close-remember"><input type="checkbox" id="close-remember"><span>Запомнить выбор</span></label>
+      <div class="message-row" id="close-choice-error-row" hidden><p class="field-error" id="close-choice-error" role="alert" hidden></p><button type="button" class="help-button" data-help="close" id="close-choice-help" aria-label="Помощь при закрытии окна" title="Причина и решение" hidden>?</button></div>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close-action="cancel" autofocus>Отмена</button></div>
+    </div>
+  </dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="help-title">Справка</h2>
+      <label class="field help-topic-field" id="help-topic-field" for="help-topic" hidden><span>Тема</span><select id="help-topic"></select></label>
+      <article class="help-article" aria-live="polite" aria-atomic="true">
+        <h3 id="help-article-title"></h3>
+        <p id="help-article-when"></p>
+        <ol id="help-steps"></ol>
+        <p class="help-warning" id="help-warning" hidden></p>
+      </article>
+      <div class="dialog-actions"><button type="submit" class="button secondary" value="close" autofocus>Готово</button></div>
+    </form>
+  </dialog>
+  <noscript>Для работы No Proxy, No Party необходим JavaScript.</noscript>
+</body>
+</html>

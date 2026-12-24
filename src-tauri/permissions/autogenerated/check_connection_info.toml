@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-check-connection-info"
+description = "Enables the check_connection_info command without any pre-configured scope."
+commands.allow = ["check_connection_info"]
+
+[[permission]]
+identifier = "deny-check-connection-info"
+description = "Denies the check_connection_info command without any pre-configured scope."
+commands.deny = ["check_connection_info"]

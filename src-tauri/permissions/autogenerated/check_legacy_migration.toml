@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-check-legacy-migration"
+description = "Enables the check_legacy_migration command without any pre-configured scope."
+commands.allow = ["check_legacy_migration"]
+
+[[permission]]
+identifier = "deny-check-legacy-migration"
+description = "Denies the check_legacy_migration command without any pre-configured scope."
+commands.deny = ["check_legacy_migration"]

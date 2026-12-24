@@ -1,0 +1,112 @@
+[
+  {
+    "file": "cargo-1.100.1-x86_64-pc-windows-gnu.tar.xz",
+    "bytes": 12164792,
+    "sha256": "BD14749FE374B07FEC634468CA97030ABE0FBE881AC5BBEE4B526ECE1A17D09C"
+  },
+  {
+    "file": "rust-mingw-1.100.1-x86_64-pc-windows-gnu.tar.xz",
+    "bytes": 5486912,
+    "sha256": "57952DE9D26E918229A67875AAC81729E18932592AF6C21A2DE1224594DA63A6"
+  },
+  {
+    "file": "rust-std-1.100.1-x86_64-pc-windows-gnu.tar.xz",
+    "bytes": 28129876,
+    "sha256": "3A0F58898D137DD68C8CFC3533989914420D7F4135CDE62FBEFEC2D9A83058D6"
+  },
+  {
+    "file": "rustc-1.100.1-x86_64-pc-windows-gnu.tar.xz",
+    "bytes": 104204148,
+    "sha256": "D22D212FAE56034ED225DC690816ADD8C5C66E79EF9B1BF2099487ABEC7A7E35"
+  },
+  {
+    "file": "rustfmt-1.100.1-x86_64-pc-windows-gnu.tar.xz",
+    "bytes": 3365232,
+    "sha256": "AFD648C7AE9855ADF942804D8AD41FF31B0D9636E9347C26EA45EA0211400FA2"
+  },
+  {
+    "file": "mingw-w64-x86_64-binutils-2.47-5-any.pkg.tar.zst",
+    "bytes": 6631823,
+    "sha256": "A5E6DE675BCD9D47BDB94F555AB6AF9589A4C7DC813AB053C1C9C71F4AA03406"
+  },
+  {
+    "file": "mingw-w64-x86_64-crt-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+    "bytes": 7396051,
+    "sha256": "575C06A98A421CC97445E543CCC942FCD5F828FAE18F56C5A5D4E9C3BC9A6A7F"
+  },
+  {
+    "file": "mingw-w64-x86_64-gcc-16.2.0-8-any.pkg.tar.zst",
+    "bytes": 68680359,
+    "sha256": "34BDF3955302F2B52C1DA629B0274F22C62231DD16F3C2441DE717A8CD326FE1"
+  },
+  {
+    "file": "mingw-w64-x86_64-gettext-runtime-1.0-1-any.pkg.tar.zst",
+    "bytes": 427276,
+    "sha256": "BE68D7F260633284B910C588C6D82EE304A81C8817A686D2CD9DF83F872C27AF"
+  },
+  {
+    "file": "mingw-w64-x86_64-gmp-6.3.0-3-any.pkg.tar.zst",
+    "bytes": 703249,
+    "sha256": "5A179A5338DEDB2CF75BB231FDAFEA22B3305699CFA041BACCB75A7247370665"
+  },
+  {
+    "file": "mingw-w64-x86_64-headers-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+    "bytes": 10028619,
+    "sha256": "16A50C456CD3E05DB746E32C2C26CD417292A69E469087DE30AA52B4143873F8"
+  },
+  {
+    "file": "mingw-w64-x86_64-isl-0.28-1-any.pkg.tar.zst",
+    "bytes": 1533140,
+    "sha256": "03ED191718A89EDC46E783DEED46B8FD20EC47A09FCDEFB37C6C4169B6188B08"
+  },
+  {
+    "file": "mingw-w64-x86_64-libgcc-16.2.0-8-any.pkg.tar.zst",
+    "bytes": 89479,
+    "sha256": "15382B2634C7030243EF66A285B0D207767E7B47AC3CEDA026BC93FAF69AD292"
+  },
+  {
+    "file": "mingw-w64-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst",
+    "bytes": 742982,
+    "sha256": "50E915AA36FDBE6C84ACC8954E939275609BA051CDB4EEEFF3884453C28EFDE0"
+  },
+  {
+    "file": "mingw-w64-x86_64-libstdc%2B%2B-16.2.0-8-any.pkg.tar.zst",
+    "bytes": 960850,
+    "sha256": "D8470FA69D06E7A13EE03990C9C76A26913AAAC1F54AC999AED446E6DBDE4476"
+  },
+  {
+    "file": "mingw-w64-x86_64-libwinpthread-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+    "bytes": 39344,
+    "sha256": "D91352E827624A80A91A11BC164453156FF51EF5628098C33DDB4D5316134D07"
+  },
+  {
+    "file": "mingw-w64-x86_64-mpc-1.4.1-1-any.pkg.tar.zst",
+    "bytes": 140728,
+    "sha256": "CE024A90D59C8A591D2C88EF94A386C6367750BF9EDC6A944E80815EC5D93344"
+  },
+  {
+    "file": "mingw-w64-x86_64-mpfr-4.2.2-5-any.pkg.tar.zst",
+    "bytes": 685775,
+    "sha256": "43C77B27B9C5942A3D5BE27FEB0366F43DC0A78B4FB01072E09B471F6BF7B285"
+  },
+  {
+    "file": "mingw-w64-x86_64-windows-default-manifest-20260815-1-any.pkg.tar.zst",
+    "bytes": 2652,
+    "sha256": "D2DD9A4F3A3362BC85CA273DFF2B0F9868CFBA7BA60151499B5935A049F00D74"
+  },
+  {
+    "file": "mingw-w64-x86_64-winpthreads-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+    "bytes": 56184,
+    "sha256": "59BBBC9E0BDF317A24471F635CA101BEACACF906716BACC1743F3630D33C5C3B"
+  },
+  {
+    "file": "mingw-w64-x86_64-zlib-1.4-3-any.pkg.tar.zst",
+    "bytes": 925000,
+    "sha256": "5B9D8501886814D21A621635C28855737218C21DAC97701A71B66E4AE8CD5E7E"
+  },
+  {
+    "file": "mingw-w64-x86_64-zstd-1.6.0-1-any.pkg.tar.zst",
+    "bytes": 565400,
+    "sha256": "A923BC374CAFD840CC05D7A35CAFE84B3A8623469AFE47C847EBC77509F82D7D"
+  }
+]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-configure-custom-app"
+description = "Enables the configure_custom_app command without any pre-configured scope."
+commands.allow = ["configure_custom_app"]
+
+[[permission]]
+identifier = "deny-configure-custom-app"
+description = "Denies the configure_custom_app command without any pre-configured scope."
+commands.deny = ["configure_custom_app"]

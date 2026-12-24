@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-protection-check-interval"
+description = "Enables the set_protection_check_interval command without any pre-configured scope."
+commands.allow = ["set_protection_check_interval"]
+
+[[permission]]
+identifier = "deny-set-protection-check-interval"
+description = "Denies the set_protection_check_interval command without any pre-configured scope."
+commands.deny = ["set_protection_check_interval"]

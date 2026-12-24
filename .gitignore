@@ -1,0 +1,16 @@
+.toolchain/
+dist/
+target/
+**/target/
+*.dpapi
+*.lnk
+vendor/*.zip
+vendor/
+src-tauri/gen/
+tests/ui-evidence/
+tests/ui-v102-independent/
+__pycache__/
+design/
+QA-REPORT.md
+*.pdb
+.env*

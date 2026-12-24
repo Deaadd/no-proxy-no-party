@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-verify-protection"
+description = "Enables the verify_protection command without any pre-configured scope."
+commands.allow = ["verify_protection"]
+
+[[permission]]
+identifier = "deny-verify-protection"
+description = "Denies the verify_protection command without any pre-configured scope."
+commands.deny = ["verify_protection"]

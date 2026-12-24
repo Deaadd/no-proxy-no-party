@@ -1,0 +1,24 @@
+[package]
+name = "proxy-manager"
+version = "1.0.0"
+description = "Local managed proxy launcher for Windows"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[build-dependencies]
+tauri-build = "=2.8.1"
+
+[dependencies]
+tauri = { version = "=2.13.1", features = ["custom-protocol","tray-icon"] }
+tauri-plugin-single-instance = "=2.5.5"
+proxy-manager-core = { path = "../crates/core" }
+
+[profile.release]
+opt-level = 2
+lto = false
+strip = true
+codegen-units = 16
+
+[profile.release.package."*"]
+opt-level = 1

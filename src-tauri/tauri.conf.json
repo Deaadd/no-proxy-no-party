@@ -1,0 +1,47 @@
+{
+  "productName": "No Proxy, No Party",
+  "version": "1.0.0",
+  "identifier": "local.proxymanager.desktop",
+  "build": {
+    "frontendDist": "../frontend"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src ipc: http://ipc.localhost; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "capabilities": [
+        "main"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/proxy-manager.ico",
+      "icons/proxy-manager.png"
+    ],
+    "resources": {
+      "../vendor/xray/xray.exe": "runtime/xray.exe",
+      "../vendor/xray/LICENSE": "runtime/LICENSE-Xray.txt",
+      "../vendor/xray/README.md": "runtime/README-Xray.md"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "languages": [
+          "Russian",
+          "English"
+        ]
+      }
+    }
+  }
+}

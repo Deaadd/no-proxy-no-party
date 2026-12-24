@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-rebind-custom-app"
+description = "Enables the rebind_custom_app command without any pre-configured scope."
+commands.allow = ["rebind_custom_app"]
+
+[[permission]]
+identifier = "deny-rebind-custom-app"
+description = "Denies the rebind_custom_app command without any pre-configured scope."
+commands.deny = ["rebind_custom_app"]
