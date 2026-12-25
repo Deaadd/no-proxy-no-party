@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Payload,[string]$Compiler,[switch]$QA,[string]$Version='1.0.0')
+param([Parameter(Mandatory)][string]$Payload,[string]$Compiler,[switch]$QA,[string]$Version='1.0.1')
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 $payloadPath=(Resolve-Path -LiteralPath $Payload).Path
@@ -18,7 +18,7 @@ foreach($line in Get-Content -LiteralPath $manifest){
     if(!$file.StartsWith($payloadPath.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Unsafe path in manifest'}
     if((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected){throw 'Portable payload hash mismatch'}
 }
-if($Version -notmatch '^\d+\.\d+\.\d+$'){throw 'Invalid version'};if(!$QA -and $Version -ne '1.0.0'){throw 'Production version must match compiled app'}
+if($Version -notmatch '^\d+\.\d+\.\d+$'){throw 'Invalid version'};if(!$QA -and $Version -ne '1.0.1'){throw 'Production version must match compiled app'}
 if(!$QA){
     $appVersion=(Get-Item -LiteralPath (Join-Path $payloadPath 'Proxy Manager.exe')).VersionInfo.FileVersion
     if($appVersion -notin @($Version,"$Version.0")){throw 'Wrong payload version'}

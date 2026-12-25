@@ -1,6 +1,6 @@
 # No Proxy, No Party
 
-**Windows 10/11 x64 · Version 1.0.0 · MIT**
+**Windows 10/11 x64 · Version 1.0.1 · MIT**
 
 [English](#english) · [Русский](#русский)
 
@@ -31,6 +31,7 @@ This tool does not guarantee anonymity or prevent every direct connection.
 - Protected mode creates persistent Windows Firewall rules for identified executable paths and, where supported, a ChatGPT package SID. Coverage of full-trust package processes is unproven. Updates, changed paths, unknown helpers, DNS and other processes may fall outside the rules.
 - Firewall configuration checks are not live leak tests. Rules can change externally after a successful check. Recheck protection after application, VPN or firewall changes. The manager does not continuously audit the firewall during a session.
 - Chrome Proxy uses a separate profile and proxy flags. It has no OS-level kill switch. Proxy-only mode for custom apps depends on the app honoring proxy settings.
+- ChatGPT Desktop browser sign-in through Chrome Proxy supports a guarded local OAuth return on ports 1455 and 1457. Only the exact callback and its one-use local success-page redirect to a verified OpenAI client are relayed locally; other loopback requests are blocked by the main gateway. External pages still use the selected upstream. Some different sign-in flows may require additional support.
 - The gateway does not intentionally fall back to a direct outbound. A successful TLS probe does not establish that every app feature or account works. Optional IP and speed checks contact IP.SB and Cloudflare respectively when explicitly requested.
 
 To remove protection, close the manager and registered apps and related processes. Run `"Proxy Manager.exe" --remove-own-protection` from the installation folder and approve UAC. The command removes only confirmed rules owned by this manager and its own startup registration. If cleanup reports failure, investigate before deleting the installation. Managed shortcuts and user data can be removed separately. Deleting `%LOCALAPPDATA%\ProxyManager-v1` also removes saved profiles and the managed Chrome session.
@@ -83,6 +84,8 @@ No Proxy, No Party — локальный менеджер прокси для W
 В разделе управления можно добавить локальные EXE, изменить их видимость и порядок. Для каждого пользовательского приложения доступны режим только прокси и отдельно настраиваемая защита брандмауэром. Язык меняется в настройках. Автозапуск менеджера и автоподключение независимы и по умолчанию выключены.
 
 ### Безопасность и ограничения
+
+В Chrome Proxy локальный возврат входа ChatGPT разрешён только проверенному клиенту OpenAI на портах 1455/1457; прочие обращения к loopback блокируются основным шлюзом. Разрешение на локальную страницу успешного входа одноразовое, только после подтверждённого перенаправления. Внешние страницы по-прежнему используют прокси.
 
 - Учётные данные хранятся с помощью Windows DPAPI для текущего пользователя. Xray получает их через stdin. При переносе профиля на другой компьютер данные нужно ввести заново.
 - HTTP и SOCKS5 сами по себе не шифруют трафик и учётные данные между шлюзом и вышестоящим прокси. Используйте доверенный прокси. Для конечных HTTPS-сайтов сохраняется обычная проверка TLS.

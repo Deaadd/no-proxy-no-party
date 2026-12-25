@@ -2490,7 +2490,7 @@ dependencies = [
 
 [[package]]
 name = "proxy-manager"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "proxy-manager-core",
  "tauri",
@@ -2500,7 +2500,7 @@ dependencies = [
 
 [[package]]
 name = "proxy-manager-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64 0.22.1",
  "native-tls",

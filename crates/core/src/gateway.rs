@@ -253,23 +253,48 @@ impl ProbeTicket{
     }
 }
 pub fn configuration(p:&ProxyProfile,port:u16)->SafeResult<Vec<u8>>{
+    configuration_with_callback(p,port,None)
+}
+fn configuration_with_callback(p:&ProxyProfile,port:u16,guard:Option<u16>)->SafeResult<Vec<u8>>{
     p.validate()?;
     if port==0 || p.port==port && (p.host.eq_ignore_ascii_case("localhost") || p.host.parse::<std::net::IpAddr>().map(|ip|ip.is_loopback()||ip.is_unspecified()).unwrap_or(false)) {return Err("Конфликт портов шлюза.".into());}
     let mut settings=json!({"address":p.host,"port":p.port});
     if !p.username.is_empty(){settings["user"]=json!(p.username);settings["pass"]=json!(p.password);}
+    let mut outbounds=vec![json!({"protocol":if p.scheme=="http"{"http"}else{"socks"},"tag":"upstream","settings":settings,"targetStrategy":"AsIs"})];
+    let mut rules=Vec::new();
+    if let Some(guard)=guard{
+        // Freedom is restricted to our own ephemeral guard, never a LAN or
+        // arbitrary direct destination. Domain and IP matchers are OR via
+        // separate ordered rules. Keep DNS strategy AsIs (no local resolution).
+        let ports=crate::oauth_callback::PORTS.iter().map(u16::to_string).collect::<Vec<_>>().join(",");
+        outbounds.push(json!({"protocol":"freedom","tag":"callback","settings":{"redirect":format!("127.0.0.1:{guard}")}}));
+        outbounds.push(json!({"protocol":"blackhole","tag":"reject-local","settings":{}}));
+        rules.extend([
+            json!({"type":"field","inboundTag":["local"],"domain":["full:localhost"],"port":ports,"outboundTag":"callback"}),
+            json!({"type":"field","inboundTag":["local"],"ip":["127.0.0.1/32","::1/128"],"port":ports,"outboundTag":"callback"}),
+            json!({"type":"field","inboundTag":["local"],"domain":["regexp:(?i)(^|\\.)localhost\\.?$","full:loopback","full:loopback."],"outboundTag":"reject-local"}),
+            json!({"type":"field","inboundTag":["local"],"ip":["127.0.0.0/8","::1/128","0.0.0.0/32","::/128"],"outboundTag":"reject-local"}),
+        ]);
+    }
+    rules.push(json!({"type":"field","inboundTag":["local"],"outboundTag":"upstream"}));
     serde_json::to_vec(&json!({
         "log":{"loglevel":"none"},
         "inbounds":[{"listen":"127.0.0.1","port":port,"protocol":"http","tag":"local","settings":{"allowTransparent":false},"sniffing":{"enabled":false}}],
-        "outbounds":[{"protocol":if p.scheme=="http"{"http"}else{"socks"},"tag":"upstream","settings":settings,"targetStrategy":"AsIs"}],
-        "routing":{"domainStrategy":"AsIs","rules":[{"type":"field","inboundTag":["local"],"outboundTag":"upstream"}]}
+        "outbounds":outbounds,
+        "routing":{"domainStrategy":"AsIs","rules":rules}
     })).map_err(|_|"Не удалось подготовить конфигурацию шлюза.".into())
 }
 
-pub struct Gateway { child:Child, job:Option<Job>, pub port:u16, route_watch:Option<RouteWatch> }
+pub struct Gateway { child:Child, job:Option<Job>, pub port:u16, route_watch:Option<RouteWatch>, _callback:Option<crate::oauth_callback::Guard> }
 impl Gateway{
     pub fn start(engine:&Path,p:&ProxyProfile,port:u16)->SafeResult<Self>{
         verify_engine(engine)?;
-        let mut config=configuration(p,port)?;
+        // Fixture/diagnostic ports do not open a real callback guard. Only
+        // the production gateway accepts browser traffic on the fixed port.
+        let callback=if port==crate::PORT{
+            Some(crate::oauth_callback::Guard::start().map_err(|_|"Local sign-in callback guard unavailable.")?)
+        }else{None};
+        let mut config=configuration_with_callback(p,port,callback.as_ref().map(|g|g.port()))?;
         // Preflight on our exact bind address. Later verify PID to handle bind races.
         let reservation=TcpListener::bind(server_addr(port)).map_err(|_|if port==crate::PORT{crate::platform::port_error()}else{"Тестовый порт занят.".into()})?;
         let job=Job::new()?;
@@ -280,7 +305,7 @@ impl Gateway{
         drop(reservation);
         let mut child=cmd.spawn().map_err(|_|"Не удалось запустить Xray.")?;
         if let Err(e)=job.assign(&child){let _=child.kill();let _=child.wait();config.fill(0);return Err(e);}
-        let mut this=Self{child,job:Some(job),port,route_watch:None};
+        let mut this=Self{child,job:Some(job),port,route_watch:None,_callback:callback};
         let sent=this.child.stdin.take().ok_or("Не удалось открыть stdin шлюза.")
             .and_then(|mut s|s.write_all(&config).map_err(|_|"Не удалось передать конфигурацию шлюзу."));
         config.fill(0);
@@ -472,6 +497,25 @@ pub fn fixture_cli(args:&[String])->SafeResult<()>{
         assert_eq!(ROUTE_GENERATION.load(Ordering::Relaxed),initial.wrapping_add(1));
     }
 
+    #[test]fn callback_routing_is_scoped_and_external_stays_upstream(){
+        let p=ProxyProfile{host:"proxy.example".into(),port:8080,..Default::default()};
+        let value:serde_json::Value=serde_json::from_slice(&configuration_with_callback(&p,18081,Some(31337)).unwrap()).unwrap();
+        let out=value["outbounds"].as_array().unwrap();let rules=value["routing"]["rules"].as_array().unwrap();
+        assert_eq!(out.len(),3);assert_eq!(out[0]["tag"],"upstream");assert_eq!(out[1]["settings"]["redirect"],"127.0.0.1:31337");
+        assert_eq!(out[2]["protocol"],"blackhole");
+        assert_eq!(rules[0]["port"],"1455,1457");assert_eq!(rules[1]["port"],"1455,1457");
+        assert_eq!(rules[2]["outboundTag"],"reject-local");assert_eq!(rules[3]["outboundTag"],"reject-local");
+        assert_eq!(rules.last().unwrap()["outboundTag"],"upstream");assert_eq!(value["routing"]["domainStrategy"],"AsIs");
+    }
+    #[test]fn pinned_engine_accepts_production_callback_routing(){
+        let engine=find_engine().unwrap();
+        let p=ProxyProfile{host:"127.0.0.1".into(),port:18082,..Default::default()};
+        let config=configuration_with_callback(&p,18083,Some(31337)).unwrap();
+        let mut child=Command::new(engine).args(["run","-test","-config","stdin:","-format","json"])
+            .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).creation_flags(NO_WINDOW).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(&config).unwrap();
+        assert!(child.wait().unwrap().success(),"Pinned engine rejected synthetic production routing");
+    }
     #[test]fn no_fallback_or_external_listen(){let p=ProxyProfile{host:"proxy.example".into(),port:8080,..Default::default()};let x=configuration(&p,18081).unwrap();let j:serde_json::Value=serde_json::from_slice(&x).unwrap();assert_eq!(j["inbounds"][0]["listen"],"127.0.0.1");assert_eq!(j["outbounds"].as_array().unwrap().len(),1);assert_eq!(j["outbounds"][0]["protocol"],"socks");assert_eq!(j["routing"]["domainStrategy"],"AsIs");}
 }
 

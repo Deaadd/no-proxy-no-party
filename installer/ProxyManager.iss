@@ -2,7 +2,7 @@
   #error "Supply validated portable payload via /DPayloadDir=<folder>"
 #endif
 #ifndef AppVer
-  #define AppVer "1.0.0"
+  #define AppVer "1.0.1"
 #endif
 #ifdef QA
   #define PmName "No Proxy, No Party QA"
@@ -13,7 +13,7 @@
   #define PmName "No Proxy, No Party"
   #define PmDir "Proxy Manager"
   #define PmId "{{8C3ECA73-C717-4143-B90B-3C2DA9781C39}"
-  #define PmOut "No Proxy No Party Setup 1.0.0"
+  #define PmOut "No Proxy No Party Setup 1.0.1"
 #endif
 [Setup]
 AppId={#PmId}

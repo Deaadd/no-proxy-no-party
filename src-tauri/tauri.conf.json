@@ -1,6 +1,6 @@
 {
   "productName": "No Proxy, No Party",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "identifier": "local.proxymanager.desktop",
   "build": {
     "frontendDist": "../frontend"

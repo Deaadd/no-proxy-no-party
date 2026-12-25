@@ -1,6 +1,6 @@
 # Third-party notices and source inventory
 
-No Proxy, No Party 1.0.0, Windows x64, public release.
+No Proxy, No Party 1.0.1, Windows x64, public release.
 The included `rust-dependencies.json` is generated from the locked Cargo metadata for x86_64-pc-windows-gnu. It contains exact versions, declared licenses, upstream repositories and available exact source commits. `licenses/` contains license texts from the installed registry crates; where five packages did not contain a standalone license file, the corresponding pinned upstream text (or the official MPL-2.0 text for selectors) and source URL are included. Upstream code is unmodified. Source distributions are also available from https://crates.io/ and the repositories listed in the inventory. This inventory does not certify third-party redistribution rights for every conceivable commercial use.
 
 ## Xray-core

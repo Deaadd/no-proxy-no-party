@@ -33,7 +33,7 @@ if($DebugFixture){'Debug fixture build only; not a production distribution.';ret
 $exe=Join-Path $env:CARGO_TARGET_DIR 'release\proxy-manager.exe'
 if(!(Test-Path -LiteralPath $exe -PathType Leaf)){throw 'Build did not create an EXE'}
 # Build to a new, empty dist directory; never overwrite another published build.
-$dest=Join-Path $root ('dist\No Proxy No Party 1.0.0 '+(Get-Date -Format 'yyyyMMdd-HHmmss'))
+$dest=Join-Path $root ('dist\No Proxy No Party 1.0.1 '+(Get-Date -Format 'yyyyMMdd-HHmmss'))
 if(Test-Path -LiteralPath $dest){throw 'Destination exists'}
 $rt=Join-Path $dest 'runtime'
 [void](New-Item -ItemType Directory -Path $rt -Force)

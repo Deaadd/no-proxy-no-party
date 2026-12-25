@@ -1,5 +1,6 @@
 #![cfg(windows)]
 pub mod gateway;
+mod oauth_callback;
 pub mod geo;
 pub mod model;
 pub mod platform;
